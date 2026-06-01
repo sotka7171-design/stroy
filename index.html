@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Строй Империя</title>
+<style>
+body{font-family:Arial;background:#111;color:#eee;margin:0;padding:0}
+.container{padding:20px;max-width:1100px;margin:auto}
+.card{background:#1c1c1c;padding:15px;margin:10px 0;border-radius:10px}
+button{padding:10px;margin:5px;border:0;border-radius:8px;cursor:pointer}
+.info{background:#3498db}
+.good{background:#2ecc71}
+.bad{background:#e74c3c}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1;min-width:180px}
+.small{opacity:0.7;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Строй Империя — глобальная экономика</h1><div class="card row">
+<div class="stat">💰 Деньги: <span id="money">1000</span></div>
+<div class="stat">📉 Долг: <span id="debt">0</span></div>
+<div class="stat">🏦 Лимит: <span id="limit">10000</span></div>
+<div class="stat">📊 Репутация: <span id="rep">50</span></div>
+<div class="stat">🌍 Рынок: <span id="market">10</span>%</div>
+</div><div class="card row">
+<div class="stat">🏢 Бизнесы: <span id="biz">0</span></div>
+<div class="stat">🏷 Бренд: <span id="brand">Нет</span></div>
+<div class="stat">📈 IPO статус: <span id="ipo">Частный</span></div>
+<div class="stat">🏛 Налоги: <span id="tax">10</span>%</div>
+</div><div class="card">
+<h3>Управление</h3>
+<button class="info" onclick="openBiz()">Открыть бизнес (7000)</button>
+<button class="info" onclick="marketing()">Маркетинг</button>
+<button class="info" onclick="buildBrand()">Создать бренд</button>
+<button class="info" onclick="ipo()">Выйти на IPO</button>
+<button class="info" onclick="expand()">Расширение рынка</button>
+<button class="info" onclick="crisis()">Глобальный кризис</button>
+<button class="bad" onclick="loan()">Кредит</button>
+<button class="good" onclick="payDebt()">Погасить долг</button>
+</div><div class="card">
+<h3>События</h3>
+<div id="log">Ты входишь в глобальную экономику.</div>
+<div class="small">Теперь ты конкурируешь не с людьми, а с системой.</div>
+</div>
+</div><script>
+let s={
+money:1000,
+debt:0,
+limit:10000,
+rep:50,
+market:10,
+biz:0,
+brand:false,
+ipo:false,
+tax:10
+};
+
+function log(t){document.getElementById('log').innerText=t;}
+
+function update(){
+document.getElementById('money').innerText=s.money;
+document.getElementById('debt').innerText=s.debt;
+document.getElementById('limit').innerText=s.limit;
+document.getElementById('rep').innerText=s.rep;
+document.getElementById('market').innerText=s.market;
+document.getElementById('biz').innerText=s.biz;
+document.getElementById('brand').innerText=s.brand?'Есть':'Нет';
+document.getElementById('ipo').innerText=s.ipo?'Биржа':'Частный';
+document.getElementById('tax').innerText=s.tax;
+}
+
+function openBiz(){
+if(s.money<7000)return log('Нет денег');
+s.money-=7000;
+s.biz++;
+s.market+=5;
+log('Бизнес открыт');update();
+}
+
+function marketing(){
+let cost=1000;
+s.money-=cost;
+s.market+=Math.floor(Math.random()*5)+3;
+s.rep+=2;
+log('Маркетинг усилил бренд');update();
+}
+
+function buildBrand(){
+s.brand=true;
+s.rep+=5;
+log('Бренд создан');update();
+}
+
+function ipo(){
+if(!s.brand)return log('Сначала нужен бренд');
+s.ipo=true;
+s.money+=5000;
+s.rep+=10;
+log('Компания вышла на IPO');update();
+}
+
+function expand(){
+s.market+=5;
+s.biz+=1;
+log('Расширение бизнеса');update();
+}
+
+function crisis(){
+s.market-=Math.floor(Math.random()*10);
+s.rep-=Math.floor(Math.random()*5);
+s.debt+=500;
+log('Глобальный кризис ударил по рынку');update();
+}
+
+function loan(){
+if(s.debt>=s.limit)return log('Лимит исчерпан');
+s.money+=3000;
+s.debt+=3000;
+log('Кредит получен');update();
+}
+
+function payDebt(){
+let p=Math.min(s.money,s.debt);
+s.money-=p;
+s.debt-=p;
+log('Долг погашен');update();
+}
+
+setInterval(()=>{
+let income=s.biz*500 + s.market*10;
+let tax=income*s.tax/100;
+s.money+=income-tax;
+
+if(Math.random()<0.2)s.market-=2;
+if(Math.random()<0.1)s.rep-=1;
+if(Math.random()<0.1)s.debt+=200;
+
+update();
+},3000);
+
+update();
+</script></body>
+</html>
